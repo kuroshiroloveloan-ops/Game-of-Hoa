@@ -240,10 +240,19 @@ export function bootApp() {
   const keyInput = { left: false, right: false };
   const leftPointers = new Set();
   const rightPointers = new Set();
+  const canvasPointer = { id: null, targetX: null };
 
   function syncDirectionalInput() {
-    const left = keyInput.left || leftPointers.size > 0;
-    const right = keyInput.right || rightPointers.size > 0;
+    if (isPaused || state.phase !== 'playing') {
+      setInput(state, { left: false, right: false });
+      dom.btnLeft.classList.remove('is-pressed');
+      dom.btnRight.classList.remove('is-pressed');
+      return;
+    }
+    const dragLeft = canvasPointer.id !== null && canvasPointer.targetX < state.bunny.x - 2.5;
+    const dragRight = canvasPointer.id !== null && canvasPointer.targetX > state.bunny.x + 2.5;
+    const left = keyInput.left || leftPointers.size > 0 || dragLeft;
+    const right = keyInput.right || rightPointers.size > 0 || dragRight;
     setInput(state, { left, right });
     dom.btnLeft.classList.toggle('is-pressed', left);
     dom.btnRight.classList.toggle('is-pressed', right);
@@ -254,6 +263,8 @@ export function bootApp() {
     keyInput.right = false;
     leftPointers.clear();
     rightPointers.clear();
+    canvasPointer.id = null;
+    canvasPointer.targetX = null;
     syncDirectionalInput();
   }
 
@@ -692,6 +703,53 @@ export function bootApp() {
   bindDirectionalButton(dom.btnLeft, leftPointers);
   bindDirectionalButton(dom.btnRight, rightPointers);
 
+  function updateCanvasTargetX(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0) {
+      return;
+    }
+    const ratio = (clientX - rect.left) / rect.width;
+    canvasPointer.targetX = Math.max(6, Math.min(WIDTH - 6, ratio * WIDTH));
+  }
+
+  canvas.style.touchAction = 'none';
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.phase !== 'playing' || isPaused) {
+      return;
+    }
+    if (e.button !== undefined && e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    audio.unlock();
+    canvasPointer.id = e.pointerId;
+    updateCanvasTargetX(e.clientX);
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore synthetic events
+    }
+    syncDirectionalInput();
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (canvasPointer.id === e.pointerId) {
+      updateCanvasTargetX(e.clientX);
+      syncDirectionalInput();
+    }
+  });
+
+  const releaseCanvasPointer = (e) => {
+    if (canvasPointer.id === e.pointerId) {
+      canvasPointer.id = null;
+      canvasPointer.targetX = null;
+      syncDirectionalInput();
+    }
+  };
+  canvas.addEventListener('pointerup', releaseCanvasPointer);
+  canvas.addEventListener('pointercancel', releaseCanvasPointer);
+  canvas.addEventListener('lostpointercapture', releaseCanvasPointer);
+
   dom.btnAction.addEventListener('click', () => {
     handlePrimaryAction();
   });
@@ -735,7 +793,7 @@ export function bootApp() {
     if (code === 'KeyA' || key === 'a' || key === 'A') {
       e.preventDefault();
       audio.unlock();
-      if (state.phase !== 'playing') {
+      if (state.phase !== 'playing' || isPaused) {
         flashButtonPress(dom.btnAction);
         handlePrimaryAction();
       } else if (!keyInput.left) {
@@ -823,6 +881,9 @@ export function bootApp() {
     lastRafNow = rafNow;
 
     if (state.phase === 'playing' && !isPaused) {
+      if (canvasPointer.id !== null) {
+        syncDirectionalInput();
+      }
       simTimeMs += dtMs;
       const events = stepGame(state, dtMs, simTimeMs);
       if (events.length > 0) {

@@ -35,7 +35,7 @@ Kho mã nguồn là ứng dụng web tĩnh thuần túy (`index.html`, `style.cs
 
 | Phím bàn phím (Desktop) | Nút máy cầm tay (Mobile / Touch) | Chức năng (VI / EN) |
 | :--- | :--- | :--- |
-| `←` / `→` hoặc `A` / `D` | Nút điều hướng `◄` / `►` | Di chuyển thỏ sang trái / phải — *Move bunny left / right* |
+| `←` / `→` hoặc `A` / `D` | Nút `◄` / `►` *(hoặc chạm/kéo trực tiếp trên màn hình)* | Di chuyển thỏ sang trái / phải — *Move bunny left / right (or drag on screen)* |
 | `Space` / `Enter` *(hoặc `A` ở màn chờ)* | Nút tròn `(A)` *(hoặc nút trên khung phủ)* | Bắt đầu / Chơi lại / Tiếp tục — *Start / Play again / Resume* |
 | `P` *(hoặc `Esc` khi đang chơi)* | Nút `II PAUSE` (`TIẾP` / `暫停`) | Tạm dừng / Tiếp tục trò chơi — *Pause / Resume (auto-pauses on tab switch/hide)* |
 | `M` | Nút Loa trên thanh tiêu đề (Sound) | Tắt / Bật âm thanh 8-bit Web Audio — *Mute / Unmute 8-bit Web Audio* |
@@ -59,9 +59,9 @@ Mỗi lượt chơi bắt đầu ở **Cấp 1 (Level 1)** với **3 mạng** (t
 ### Công thức cấp độ / Progression Formulas (`src/engine.js`)
 
 - **Ngưỡng điểm lên cấp (`levelThreshold`):** `(5 * lv * (lv + 5)) / 2` → lần lượt `15, 35, 60, 90, 125, 165...` điểm.
-- **Tốc độ rơi cơ bản (`fallSpeed`):** `Math.min(130, 45 + (lv - 1) * 8)` px/s *(mỗi vật phẩm cộng thêm biến thiên ngẫu nhiên `0..25` px/s)*.
-- **Chu kỳ sinh vật phẩm (`spawnGap`):** `Math.max(400, 800 - (lv - 1) * 70)` ms *(`800ms` ở Cấp 1 giảm dần về sàn `400ms` từ Cấp 7+)*.
-- **Tốc độ di chuyển của thỏ (`bunnySpeed`):** `Math.min(145, 110 + (lv - 1) * 3)` px/s *(`110 px/s` ở Cấp 1 tăng dần tới trần `145 px/s` ở Cấp 13+)*.
+- **Tốc độ rơi cơ bản (`fallSpeed`):** `Math.min(80, 26 + (lv - 1) * 4)` px/s *(mỗi vật phẩm cộng thêm biến thiên ngẫu nhiên `0..12` px/s)*.
+- **Chu kỳ sinh vật phẩm (`spawnGap`):** `Math.max(480, 950 - (lv - 1) * 50)` ms *(`950ms` ở Cấp 1 giảm dần về sàn `480ms`)*.
+- **Tốc độ di chuyển của thỏ (`bunnySpeed`):** `Math.min(220, 170 + (lv - 1) * 5)` px/s *(`170 px/s` nhạy ngay từ Cấp 1 tăng dần tới trần `220 px/s` ở Cấp 11+)*.
 - **Chu kỳ bầu trời (`4` sắc thái):** Xanh ban ngày → Hồng hoàng hôn → Tím chiều tà → Tím đêm sâu, xoay vòng mỗi khi lên cấp.
 
 ---
@@ -73,7 +73,7 @@ Mỗi lượt chơi bắt đầu ở **Cấp 1 (Level 1)** với **3 mạng** (t
    - *Bản sửa:* Khi `Fruit` hoặc `Cake` lọt qua mép dưới (`y - height / 2 > 120`), chuỗi `combo` bị đặt về `0` kèm thoại `"Hụt mất!"` / `"漏掉了!"` và âm báo trượt (`Dust` và vật phẩm hỗ trợ rơi qua đáy không bị phạt).
 2. **Đường cong cấp độ cân bằng, giới hạn tốc độ rơi & tăng tốc cho Thỏ (`Balanced Progression`):**
    - *Bản gốc:* Ngưỡng lên cấp tuyến tính `level * 15` (`15, 30, 45...`), `fallSpeed` cộng `+10` vô hạn không trần và tốc độ thỏ cố định `110 px/s` khiến các cấp sau nhanh chóng vượt ngưỡng phản xạ khả thi.
-   - *Bản sửa:* Áp dụng công thức bậc hai `(5 * lv * (lv + 5)) / 2` (`15, 35, 60, 90...`), khóa trần `fallSpeed` ở `130 px/s` (`+8`/cấp), giữ sàn `spawnGap` `400ms` và nâng `bunnySpeed` theo cấp (`110..145 px/s`).
+   - *Bản sửa:* Áp dụng công thức bậc hai `(5 * lv * (lv + 5)) / 2` (`15, 35, 60, 90...`), giảm tốc độ rơi khởi điểm xuống `26..38 px/s` (khóa trần `80 px/s`, `+4`/cấp), giữ sàn `spawnGap` `480ms` và nâng mạnh `bunnySpeed` lên `170..220 px/s`.
 3. **Kiểm tra lên cấp chuẩn xác khi ăn Tim lúc đầy `5` mạng (`Full-Life +5 Score Level Check`):**
    - *Bản gốc:* Nhặt `Life` khi đã đủ `5` tim cộng `+5` điểm nhưng quên gọi `checkLevel()`, đồng thời `checkLevel()` chỉ dùng lệnh `if` đơn lẻ.
    - *Bản sửa:* Nhặt `Life` ở mức `5/5` mạng gọi `checkLevel()` với vòng lặp `while (state.score >= levelThreshold(state.level))`, đảm bảo mọi pha cộng nhiều điểm đều lên cấp đầy đủ, không bị kẹt hay bỏ sót cấp.

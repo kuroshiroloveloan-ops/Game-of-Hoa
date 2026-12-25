@@ -59,23 +59,23 @@ test('Group 1: levelThreshold follows progressive formula and levelStats enforce
   );
 
   assert.deepEqual(levelStats(1), {
-    fallSpeed: 45,
-    spawnGap: 800,
-    bunnySpeed: 110,
+    fallSpeed: 26,
+    spawnGap: 950,
+    bunnySpeed: 170,
     dustChance: 23,
   });
 
   assert.deepEqual(levelStats(5), {
-    fallSpeed: 77,
-    spawnGap: 520,
-    bunnySpeed: 122,
+    fallSpeed: 42,
+    spawnGap: 750,
+    bunnySpeed: 190,
     dustChance: 35,
   });
 
   assert.deepEqual(levelStats(20), {
-    fallSpeed: 130,
-    spawnGap: 400,
-    bunnySpeed: 145,
+    fallSpeed: 80,
+    spawnGap: 480,
+    bunnySpeed: 220,
     dustChance: 40,
   });
 });
@@ -118,7 +118,7 @@ test('Group 1b: createGameState, setLanguage, startGame, phase guard, and spawnI
   assert.equal(state.nextSpawnAt, 1350);
   assert.equal(state.highScore, 42);
 
-  // Deterministic spawnItem checks at level 1 (dustChance = 23 -> dustLimit = 77, fallSpeed = 45)
+  // Deterministic spawnItem checks at level 1 (dustChance = 23 -> dustLimit = 77, fallSpeed = 26)
   // 1) roll = 80 (> 77) -> dust
   const dust = spawnItem(state, sequenceRng([0.795, 0.5, 0.0]));
   assert.equal(dust.kind, 'dust');
@@ -126,7 +126,7 @@ test('Group 1b: createGameState, setLanguage, startGame, phase guard, and spawnI
   assert.equal(dust.height, 8);
   assert.equal(dust.y, 0);
   assert.ok(dust.x >= 10 && dust.x <= 150);
-  assert.equal(dust.vy, 45);
+  assert.equal(dust.vy, 26);
 
   // 2) roll <= 10 -> t=0 shield, t=1 clock, t=2 life
   const shield = spawnItem(state, sequenceRng([0.05, 0.0, 0.0, 0.0]));
@@ -137,7 +137,7 @@ test('Group 1b: createGameState, setLanguage, startGame, phase guard, and spawnI
   assert.equal(life.kind, 'life');
   assert.equal(life.height, 6);
   assert.equal(life.x, 150);
-  assert.equal(life.vy, 70); // 45 + 25
+  assert.equal(life.vy, 38); // 26 + 12
 
   // 3) 11 <= roll <= 26 -> cake
   const cake = spawnItem(state, sequenceRng([0.20, 0.5, 0.4]));
@@ -147,9 +147,9 @@ test('Group 1b: createGameState, setLanguage, startGame, phase guard, and spawnI
   state.slowMo = true;
   const fruit = spawnItem(state, sequenceRng([0.50, 0.5, 0.0]));
   assert.equal(fruit.kind, 'fruit');
-  assert.equal(fruit.vy, 45 * 0.4);
+  assert.equal(fruit.vy, 26 * 0.4);
 
-  // 5) Auto-spawn inside stepGame when nowMs >= nextSpawnAt advances nextSpawnAt by spawnGap (800ms)
+  // 5) Auto-spawn inside stepGame when nowMs >= nextSpawnAt advances nextSpawnAt by spawnGap (950ms)
   startGame(state, 1000);
   assert.equal(state.items.length, 0);
   assert.equal(state.nextSpawnAt, 1350);
@@ -158,7 +158,7 @@ test('Group 1b: createGameState, setLanguage, startGame, phase guard, and spawnI
   stepGame(state, 0, 1350, sequenceRng([0.50, 0.5, 0.0]));
   assert.equal(state.items.length, 1);
   assert.equal(state.items[0].kind, 'fruit');
-  assert.equal(state.nextSpawnAt, 2150);
+  assert.equal(state.nextSpawnAt, 2300);
 });
 
 // ============================================================================
@@ -477,8 +477,8 @@ test('Group 6: dtMs spike clamps to 50ms, simultaneous Left+Right cancels moveme
 
   const spikeEvents = stepGame(state, 3000, 100);
   assert.deepEqual(spikeEvents, []);
-  // At level 1 bunnySpeed = 110 -> 80 + 110 * 0.05 = 85.5 (not clamped at 154!)
-  assert.equal(state.bunny.x, 85.5);
+  // At level 1 bunnySpeed = 170 -> 80 + 170 * 0.05 = 88.5 (not clamped at 154!)
+  assert.equal(state.bunny.x, 88.5);
   // Fruit moved 20 + 60 * 0.05 = 23 (not 20 + 180 = 200 off-screen!)
   assert.equal(fallingFruit.y, 23);
   assert.equal(state.combo, 3);
@@ -486,20 +486,20 @@ test('Group 6: dtMs spike clamps to 50ms, simultaneous Left+Right cancels moveme
   // 2) Simultaneous Left + Right cancels movement; releasing one recovers direction & facing immediately
   setInput(state, { left: true, right: true });
   stepGame(state, 50, 150);
-  assert.equal(state.bunny.x, 85.5); // 0 horizontal displacement
+  assert.equal(state.bunny.x, 88.5); // 0 horizontal displacement
 
   // Release right while left remains held -> immediately faces 'L' and moves left
   setInput(state, { right: false });
   assert.equal(state.bunny.facing, 'L');
   stepGame(state, 50, 200);
-  assert.equal(state.bunny.x, 80); // 85.5 - 110 * 0.05 = 80
+  assert.equal(state.bunny.x, 80); // 88.5 - 170 * 0.05 = 80
 
   // Hold both again, then release left while right remains held -> immediately faces 'R' and moves right
   setInput(state, { left: true, right: true });
   setInput(state, { left: false });
   assert.equal(state.bunny.facing, 'R');
   stepGame(state, 50, 250);
-  assert.equal(state.bunny.x, 85.5);
+  assert.equal(state.bunny.x, 88.5);
 
   // 3) Bunny clamps cleanly to [6, 154] screen edges
   for (let t = 300; t <= 1200; t += 50) {

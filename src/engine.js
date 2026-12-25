@@ -11,9 +11,9 @@ export function levelThreshold(lv) {
 
 export function levelStats(lv) {
   return {
-    fallSpeed: Math.min(130, 45 + (lv - 1) * 8),
-    spawnGap: Math.max(400, 800 - (lv - 1) * 70),
-    bunnySpeed: Math.min(145, 110 + (lv - 1) * 3),
+    fallSpeed: Math.min(80, 26 + (lv - 1) * 4),
+    spawnGap: Math.max(480, 950 - (lv - 1) * 50),
+    bunnySpeed: Math.min(220, 170 + (lv - 1) * 5),
     dustChance: Math.min(40, 20 + lv * 3),
   };
 }
@@ -114,7 +114,7 @@ export function spawnItem(state, rng = Math.random) {
   const sprite = SPRITES[kind];
   const x = randint(rng, 10, 150);
   const y = 0;
-  const vy = (fallSpeed + randint(rng, 0, 25)) * (state.slowMo ? 0.4 : 1);
+  const vy = (fallSpeed + randint(rng, 0, 12)) * (state.slowMo ? 0.4 : 1);
 
   const item = {
     id: state.nextId++,
