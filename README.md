@@ -3,8 +3,8 @@
 > **HTML5 Standalone Port & Bugfix Edition** của dự án Microsoft MakeCode Arcade **`B3223600 Chloe`**  
 > *Zero-dependency retro handheld pixel arcade game — bilingual Vietnamese (`Tiếng Việt`) & original Traditional Chinese (`繁體原版`).*
 
-- **Chơi ngay / Play Live (GitHub Pages):** https://kuroshiroloveloan-ops.github.io/Game-c-a-Hoa/
-- **Mã nguồn / Source Repository:** https://github.com/kuroshiroloveloan-ops/Game-c-a-Hoa
+- **Chơi ngay / Play Live (GitHub Pages):** https://kuroshiroloveloan-ops.github.io/Game-of-Hoa/
+- **Mã nguồn / Source Repository:** https://github.com/kuroshiroloveloan-ops/Game-of-Hoa
 
 ---
 
@@ -25,7 +25,7 @@ Kho mã nguồn là ứng dụng web tĩnh thuần túy (`index.html`, `style.cs
    - **Source:** chọn **Deploy from a branch**
    - **Branch:** chọn **`main`** và thư mục **`/ (root)`** → nhấn **Save**.
 3. Chờ khoảng 30–60 giây để GitHub phát hành trang, sau đó truy cập:  
-   https://kuroshiroloveloan-ops.github.io/Game-c-a-Hoa/
+   https://kuroshiroloveloan-ops.github.io/Game-of-Hoa/
 
 *(English: Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**. No build pipeline required.)*
 
