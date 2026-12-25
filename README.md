@@ -3,7 +3,8 @@
 > **HTML5 Standalone Port & Bugfix Edition** của dự án Microsoft MakeCode Arcade **`B3223600 Chloe`**  
 > *Zero-dependency retro handheld pixel arcade game — bilingual Vietnamese (`Tiếng Việt`) & original Traditional Chinese (`繁體原版`).*
 
-- **Chơi ngay / Play Live (GitHub Pages):** https://kuroshiroloveloan-ops.github.io/bunny-rainbow-catcher/
+- **Chơi ngay / Play Live (GitHub Pages):** https://kuroshiroloveloan-ops.github.io/Game-c-a-Hoa/
+- **Mã nguồn / Source Repository:** https://github.com/kuroshiroloveloan-ops/Game-c-a-Hoa
 
 ---
 
@@ -24,7 +25,7 @@ Kho mã nguồn là ứng dụng web tĩnh thuần túy (`index.html`, `style.cs
    - **Source:** chọn **Deploy from a branch**
    - **Branch:** chọn **`main`** và thư mục **`/ (root)`** → nhấn **Save**.
 3. Chờ khoảng 30–60 giây để GitHub phát hành trang, sau đó truy cập:  
-   https://kuroshiroloveloan-ops.github.io/bunny-rainbow-catcher/
+   https://kuroshiroloveloan-ops.github.io/Game-c-a-Hoa/
 
 *(English: Go to **Settings → Pages → Build and deployment → Source: Deploy from a branch → Branch: `main` / `(root)` → Save**. No build pipeline required.)*
 
@@ -36,7 +37,7 @@ Kho mã nguồn là ứng dụng web tĩnh thuần túy (`index.html`, `style.cs
 | :--- | :--- | :--- |
 | `←` / `→` hoặc `A` / `D` | Nút điều hướng `◄` / `►` | Di chuyển thỏ sang trái / phải — *Move bunny left / right* |
 | `Space` / `Enter` *(hoặc `A` ở màn chờ)* | Nút tròn `(A)` *(hoặc nút trên khung phủ)* | Bắt đầu / Chơi lại / Tiếp tục — *Start / Play again / Resume* |
-| `P` *(hoặc `Esc` khi đang chơi)* | Nút `II PAUSE` (`TIẾP` / `暫停`) | Tạm dừng / Tiếp tục trò chơi — *Pause / Resume (auto-pauses on tab blur)* |
+| `P` *(hoặc `Esc` khi đang chơi)* | Nút `II PAUSE` (`TIẾP` / `暫停`) | Tạm dừng / Tiếp tục trò chơi — *Pause / Resume (auto-pauses on tab switch/hide)* |
 | `M` | Nút Loa trên thanh tiêu đề (Sound) | Tắt / Bật âm thanh 8-bit Web Audio — *Mute / Unmute 8-bit Web Audio* |
 | *(Chuột / Chạm)* | Nút `繁體原版` / `Tiếng Việt` (`VI / 繁體`) | Đổi ngôn ngữ Tiếng Việt ↔ Tiếng Trung Phồn Thể gốc — *Switch Vietnamese ↔ Traditional Chinese UI & dialogs* |
 
@@ -48,7 +49,7 @@ Mỗi lượt chơi bắt đầu ở **Cấp 1 (Level 1)** với **3 mạng** (t
 
 | Vật phẩm / Item | Mã (`SpriteKind`) | Điểm / Points | Tỉ lệ `Lv 1` → `Lv 7+` | Hiệu ứng chi tiết / Effect |
 | :--- | :---: | :---: | :---: | :--- |
-| **Dâu tây** — *Strawberry* | `Fruit` (`fruit`) | `+1 + ⌊combo / 5⌋` *(cộng thêm `+2` mỗi mốc `combo % 5 === 0`)* | `51%` → `34%` | `combo + 1`, hiệu ứng tim bay (`hearts`) & chữ pixel (`好` / `佳` ở mốc `x5`). **Làm rơi quá đáy màn hình sẽ bị phạt `combo = 0`.** |
+| **Dâu tây** — *Strawberry* | `Fruit` (`fruit`) | `+1 + ⌊combo / 5⌋` *(cộng thêm `+2` mỗi mốc `combo % 5 === 0`)* | `51%` → `34%` | `combo + 1`, hiệu ứng tim bay (`hearts`) & chữ pixel (`好` / `加` ở mốc `x5`). **Làm rơi quá đáy màn hình sẽ bị phạt `combo = 0`.** |
 | **Bánh kem dâu** — *Strawberry Cake* | `Cake` (`cake`) | `+3` | `16%` → `16%` | `combo + 1`, pháo giấy (`confetti`) & tim pixel. **Làm rơi quá đáy màn hình sẽ bị phạt `combo = 0`.** |
 | **Bụi than** — *Soot / Coal Dust* | `Dust` (`dust`) | `0` | `23%` → `40%` *(tăng `+3%`/cấp, trần `40%`)* | Trừ `-1` mạng, đặt lại `combo = 0`, rung màn hình `250ms`, tung hạt tro bụi tối màu (`ashes`) và **bất tử nhấp nháy `800ms`**. Nếu đang có **Khiên**, bụi bị đốt cháy (`fire`) vô hại. Rơi qua đáy không bị phạt. |
 | **Khiên sao** — *Star Shield* | `Shield` (`shield`) | `0` | `~3.33%` → `~3.33%` *(nhóm `10%` ÷ 3)* | Tạo vòng hào quang bảo vệ trong **`5.0s`** (nhấp nháy báo hiệu ở `0.9s` cuối), đốt cháy mọi `Dust` chạm phải mà không mất mạng hay đứt combo. |
