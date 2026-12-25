@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5efe2" />
+  <meta name="description" content="Thỏ Hứng Cầu Vồng — Retro handheld 8-bit pixel arcade game (MakeCode Arcade port, Fixed Edition)." />
+  <title>Thỏ Hứng Cầu Vồng</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' rx='3' fill='%23232c33'/%3E%3Crect x='3' y='2' width='2' height='4' fill='%23ffffff'/%3E%3Crect x='11' y='2' width='2' height='4' fill='%23ffffff'/%3E%3Crect x='4' y='3' width='1' height='3' fill='%23ff93c4'/%3E%3Crect x='11' y='3' width='1' height='3' fill='%23ff93c4'/%3E%3Crect x='3' y='6' width='10' height='7' fill='%23ffffff'/%3E%3Crect x='5' y='8' width='1' height='2' fill='%23000000'/%3E%3Crect x='10' y='8' width='1' height='2' fill='%23000000'/%3E%3Crect x='4' y='10' width='2' height='1' fill='%23ff93c4'/%3E%3Crect x='10' y='10' width='2' height='1' fill='%23ff93c4'/%3E%3Crect x='7' y='10' width='2' height='1' fill='%23e8453c'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main class="console-stage">
+    <div class="handheld-shell" id="handheld-shell" data-phase="splash">
+      <header class="console-topbar">
+        <div class="brand-block">
+          <div class="title-row">
+            <span class="power-led" id="power-led" aria-hidden="true"></span>
+            <h1 id="app-title" class="app-title">Thỏ Hứng Cầu Vồng</h1>
+          </div>
+          <p class="credit-badge">MakeCode Port • Fixed Edition</p>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            id="lang-btn"
+            class="utility-btn lang-btn"
+            lang="zh-Hant"
+            aria-label="Switch language: 繁體原版"
+          >
+            繁體原版
+          </button>
+
+          <button
+            type="button"
+            id="mute-btn"
+            class="utility-btn mute-btn"
+            aria-pressed="false"
+            aria-label="Mute audio"
+          >
+            <svg class="icon-svg icon-sound-on" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M9 4L5 7.5H2.5v5H5L9 16V4zm3.5 2.4l-1.1 1.1c1.3 1.3 1.3 3.7 0 5l1.1 1.1c2-2 2-5.2 0-7.2zm2.3-2.2l-1.1 1.1c2.6 2.6 2.6 6.8 0 9.4l1.1 1.1c3.2-3.2 3.2-8.4 0-11.6z"
+              />
+            </svg>
+            <svg class="icon-svg icon-sound-off" viewBox="0 0 20 20" aria-hidden="true">
+              <path
+                fill="currentColor"
+                d="M9 4L5 7.5H2.5v5H5L9 16V4zm7.4 3.7l-1.1-1.1L13.2 8.7l-2.1-2.1-1.1 1.1 2.1 2.1-2.1 2.1 1.1 1.1 2.1-2.1 2.1 2.1 1.1-1.1-2.1-2.1 2.1-2.1z"
+              />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="screen-bezel">
+        <section class="hud-strip" aria-label="Game status">
+          <div class="hud-row hud-row-main">
+            <div class="hud-lives-group">
+              <span id="lives-label" class="hud-label">Mạng</span>
+              <div id="hud-lives" class="hud-lives" role="img" aria-label="Mạng: 3 / 5"></div>
+            </div>
+
+            <div class="hud-scores-group">
+              <div class="hud-stat">
+                <span id="score-label" class="hud-label">Điểm</span>
+                <span id="hud-score" class="hud-value">0</span>
+              </div>
+              <div class="hud-stat hud-stat-record">
+                <span id="high-score-label" class="hud-label">Kỷ lục</span>
+                <span id="hud-high-score" class="hud-value hud-value-record">0</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-row hud-row-sub">
+            <div class="hud-level-group">
+              <span class="hud-level-pill">
+                <span id="level-label">Cấp</span>
+                <strong id="hud-level">1</strong>
+              </span>
+              <div
+                id="level-progress"
+                class="level-progress"
+                role="progressbar"
+                aria-label="Level progress"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                aria-valuenow="0"
+              >
+                <div id="level-progress-fill" class="level-progress-fill"></div>
+              </div>
+            </div>
+
+            <div class="hud-badges-group">
+              <span id="hud-combo" class="hud-badge combo-badge" data-tier="idle">
+                <span id="combo-label">Combo</span>
+                <strong id="hud-combo-val">x0</strong>
+              </span>
+              <span id="hud-shield" class="hud-badge shield-badge" hidden>
+                <span id="shield-label">Khiên</span>
+                <strong id="hud-shield-val">5.0s</strong>
+              </span>
+              <span id="hud-slow" class="hud-badge slow-badge" hidden>
+                <span id="slow-label">Chậm</span>
+                <strong id="hud-slow-val">5.0s</strong>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <div class="screen-frame" id="screen-frame">
+          <canvas
+            id="game-canvas"
+            width="160"
+            height="120"
+            aria-label="Bunny Rainbow Catcher pixel canvas"
+          ></canvas>
+
+          <div id="speech-bubble" class="speech-bubble" aria-hidden="true" hidden></div>
+
+          <div id="screen-overlay" class="screen-overlay">
+            <div class="overlay-card" id="overlay-card">
+              <p id="overlay-badge" class="overlay-badge" hidden>KỶ LỤC MỚI!</p>
+              <h2 id="overlay-title" class="overlay-title">Bắt đầu nào!</h2>
+              <p id="overlay-stats" class="overlay-stats">Kỷ lục: 0</p>
+              <button type="button" id="overlay-action-btn" class="overlay-action-btn">
+                <span class="overlay-keycap" aria-hidden="true">A</span>
+                <span id="overlay-prompt">Nhấn A / Phím Cách để chơi</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-deck" role="group" aria-label="Handheld game controls">
+        <div class="dpad-cluster">
+          <button
+            type="button"
+            id="btn-left"
+            class="dpad-btn"
+            aria-label="Move bunny left"
+          >
+            <span aria-hidden="true">◄</span>
+          </button>
+          <button
+            type="button"
+            id="btn-right"
+            class="dpad-btn"
+            aria-label="Move bunny right"
+          >
+            <span aria-hidden="true">►</span>
+          </button>
+        </div>
+
+        <div class="center-cluster">
+          <button
+            type="button"
+            id="btn-pause"
+            class="pause-btn"
+            aria-pressed="false"
+            aria-label="Pause game"
+          >
+            <span class="pause-glyph" aria-hidden="true">II</span>
+            <span id="pause-label" class="pause-text">PAUSE</span>
+          </button>
+          <div class="speaker-grille" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="action-cluster">
+          <button
+            type="button"
+            id="btn-action"
+            class="action-a-btn"
+            aria-label="Button A: Start or Restart"
+          >
+            <span class="action-a-glyph" aria-hidden="true">A</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="console-footer">
+        <p id="controls-hint" class="controls-hint">
+          ← → hoặc A / D để di chuyển • Phím Cách / Nút A để bắt đầu
+        </p>
+        <p class="shortcut-legend" aria-label="Keyboard shortcuts: P pause, M mute">
+          <kbd>←</kbd><kbd>→</kbd>/<kbd>A</kbd><kbd>D</kbd> • <kbd>Space</kbd>/<kbd>Enter</kbd> • <kbd>P</kbd> Pause • <kbd>M</kbd> Mute
+        </p>
+      </footer>
+    </div>
+  </main>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
