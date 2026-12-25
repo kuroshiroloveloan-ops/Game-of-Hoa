@@ -1,0 +1,21 @@
+{
+    "name": "B3223600 Chloe",
+    "description": "",
+    "dependencies": {
+        "device": "*"
+    },
+    "files": [
+        "main.blocks",
+        "main.ts",
+        "README.md",
+        "assets.json"
+    ],
+    "targetVersions": {
+        "branch": "stable4.1",
+        "tag": "v4.1.34",
+        "commits": "https://github.com/microsoft/pxt-arcade/commits/1631e27d534c8c03f48f43dc43a9d1ea2e50c968",
+        "target": "4.1.34",
+        "pxt": "13.1.31"
+    },
+    "preferredEditor": "blocksprj"
+}
